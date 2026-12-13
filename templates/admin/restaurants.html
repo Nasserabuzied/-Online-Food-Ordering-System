@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, button with context %}
+{% block title %}Restaurants{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Restaurants</h1>
+<div class="panel panel-body mb-4"><h2 class="h5">Add a restaurant</h2>
+<form method="post" action="{{ url_for('admin.add_restaurant') }}" class="row g-2">{{ csrf() }}
+  <div class="col-md-3"><label class="form-label" for="rn">Name</label><input class="form-control" id="rn" name="name" required></div>
+  <div class="col-md-2"><label class="form-label" for="rc">Cuisine</label><input class="form-control" id="rc" name="cuisine" required></div>
+  <div class="col-md-3"><label class="form-label" for="ra">Address</label><input class="form-control" id="ra" name="address" required></div>
+  <div class="col-md-3"><label class="form-label" for="ro">Owner</label><select class="form-select" id="ro" name="owner_id">{% for o in owners %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-1 d-flex align-items-end"><button class="btn btn-primary w-100">Add</button></div></form></div>
+<div class="panel table-wrap"><table class="table mb-0 align-middle"><thead><tr><th>Name</th><th>Cuisine</th><th>Owner</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in restaurants %}<tr><td>{{ r.name }}</td><td>{{ r.cuisine }}</td><td>{{ r.owner_name }}</td><td>{{ badge(r.status) }}</td><td class="text-end">
+  {% if r.status == 'active' %}{{ button(url_for('admin.restaurant_action', restaurant_id=r.id, action='block'), 'Block', 'outline-secondary') }}{% else %}{{ button(url_for('admin.restaurant_action', restaurant_id=r.id, action='unblock'), 'Unblock', 'outline-primary') }}{% endif %}
+  {{ button(url_for('admin.restaurant_action', restaurant_id=r.id, action='delete'), 'Delete', 'outline-danger') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

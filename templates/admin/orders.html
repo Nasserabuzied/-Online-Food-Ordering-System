@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import badge, button with context %}
+{% block title %}All orders{% endblock %}
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="h3 mb-0">All orders</h1>{{ button(url_for('admin.retry_assignments'), 'Retry driver assignment', 'outline-primary', small=False) }}</div>
+<div class="panel table-wrap"><table class="table mb-0 align-middle"><thead><tr><th>Order</th><th>Customer</th><th>Restaurant</th><th>Driver</th><th>Status</th><th>Payment</th><th class="text-end">Total</th><th></th></tr></thead><tbody>
+{% for o in orders %}<tr><td>#{{ o.id }}</td><td>{{ o.customer_name }}</td><td>{{ o.restaurant_name }}</td><td>{{ o.driver_name or '-' }}</td><td>{{ badge(o.status) }}</td>
+  <td>{% if o.pay_status %}{{ badge(o.pay_status) }}{% else %}-{% endif %}</td><td class="text-end price">{{ o.total|money }}</td>
+  <td class="text-end">{% if o.pay_status == 'refund_failed' %}{{ button(url_for('admin.retry_refund', order_id=o.id), 'Retry refund', 'outline-danger') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="8">No orders yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import badge, button with context %}
+{% block title %}Restaurant orders{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Orders for {{ restaurants|map(attribute='name')|join(', ') or 'your restaurant' }}</h1>
+{% if orders %}
+<div class="d-grid gap-3">{% for o in orders %}
+  <div class="panel"><div class="panel-head d-flex flex-wrap justify-content-between gap-2"><span>Order #{{ o.id }} &middot; {{ o.customer_name }}</span><span>{{ badge(o.status) }} {% if o.pay_status %}{{ badge(o.pay_status) }}{% endif %}</span></div>
+    <div class="panel-body">
+      <ul class="mb-2">{% for i in items[o.id] %}<li>{{ i.quantity }} &times; {{ i.item_name }}</li>{% endfor %}</ul>
+      <p class="text-secondary mb-2">Deliver to {{ o.address }} &middot; Total {{ o.total|money }} {{ currency }}</p>
+      {% if o.status == 'placed' %}{{ button(url_for('restaurant_ops.order_action', order_id=o.id, action='accept'), 'Accept') }}
+        {{ button(url_for('restaurant_ops.order_action', order_id=o.id, action='reject'), 'Reject', 'outline-danger') }}
+      {% elif o.status == 'preparing' %}{{ button(url_for('restaurant_ops.order_action', order_id=o.id, action='ready'), 'Mark ready') }}{% endif %}
+    </div></div>{% endfor %}</div>
+{% else %}<div class="panel panel-body">No orders have been released to your restaurant yet. New paid or cash orders appear here.</div>{% endif %}
+{% endblock %}

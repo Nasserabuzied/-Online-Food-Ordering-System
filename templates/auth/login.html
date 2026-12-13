@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+<h1 class="h3 page-head">Sign in</h1>
+<form method="post" class="panel panel-body">{{ csrf() }}
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="{{ form.get('email','') }}" required></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" required></div>
+  <button class="btn btn-primary w-100">Sign in</button>
+</form>
+<p class="mt-3">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div></div>
+{% endblock %}

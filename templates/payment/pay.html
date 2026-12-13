@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge with context %}
+{% block title %}Pay for order #{{ order.id }}{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Pay for order #{{ order.id }}</h1>
+<div class="row g-4"><div class="col-lg-7">
+  {% if order.status != 'placed' %}<div class="alert alert-warning">Only a Placed order can be paid.</div>
+  {% else %}
+  <form method="post" class="panel panel-body">{{ csrf() }}
+    {% if payment %}<p>Current payment: {{ badge(payment.status) }} ({{ payment.method|label }})</p>{% endif %}
+    <fieldset class="mb-3"><legend class="h6">Payment method</legend>
+      <div class="form-check"><input class="form-check-input" type="radio" name="method" id="m-online" value="online" checked><label class="form-check-label" for="m-online">Online payment</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="method" id="m-cash" value="cash"><label class="form-check-label" for="m-cash">Cash on delivery</label></div>
+    </fieldset>
+    <div class="mb-3"><label class="form-label" for="token">Provider test card (card details are handled by the provider)</label>
+      <select class="form-select" id="token" name="token">{% for key, text in tokens.items() %}<option value="{{ key }}">{{ text }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary">Confirm payment choice</button>
+  </form>{% endif %}
+</div>
+<div class="col-lg-5"><div class="panel panel-body"><h2 class="h5">Order total</h2>
+  {% for i in items %}<div class="d-flex justify-content-between"><span>{{ i.quantity }} &times; {{ i.item_name }}</span><span class="price">{{ (i.unit_price * i.quantity)|money }}</span></div>{% endfor %}
+  <hr><div class="d-flex justify-content-between"><strong>Total</strong><span class="price">{{ order.total|money }} {{ currency }}</span></div></div></div></div>
+{% endblock %}

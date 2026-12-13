@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block title %}{{ restaurant.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="h3 mb-1">{{ restaurant.name }}</h1>
+  <div class="text-secondary">{{ restaurant.cuisine }} &middot; {{ restaurant.address }}{% if average %} &middot; Rated {{ '%.1f'|format(average) }} out of 5{% endif %}</div></div>
+{% if not orderable %}<div class="alert alert-warning">This restaurant is not taking orders right now.</div>{% endif %}
+<div class="panel panel-body">
+  {% for item in items %}
+  <div class="item-row {{ '' if item.available else 'off' }}">
+    <div><strong>{{ item.name }}</strong>{% if not item.available %} <span class="badge text-bg-secondary">Unavailable</span>{% endif %}
+      <div class="text-secondary">{{ item.description }}</div></div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="price">{{ item.price|money }} {{ currency }}</span>
+      {% if item.available and orderable %}
+      <form method="post" action="{{ url_for('menu_cart.add') }}" class="d-flex gap-2">{{ csrf() }}
+        <input type="hidden" name="item_id" value="{{ item.id }}">
+        <label class="visually-hidden" for="q{{ item.id }}">Quantity</label>
+        <input class="form-control form-control-sm" style="width:4.5rem" id="q{{ item.id }}" name="quantity" type="number" min="1" max="{{ max_quantity }}" value="1">
+        <button class="btn btn-primary btn-sm">Add</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}<p class="mb-0">This menu has no items yet.</p>{% endfor %}
+</div>
+{% endblock %}

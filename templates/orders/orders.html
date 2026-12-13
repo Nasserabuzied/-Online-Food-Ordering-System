@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import badge with context %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">My orders</h1>
+{% if orders %}
+<div class="panel table-wrap"><table class="table mb-0 align-middle">
+  <thead><tr><th>Order</th><th>Restaurant</th><th>Status</th><th>Payment</th><th class="text-end">Total</th></tr></thead>
+  <tbody>{% for o in orders %}
+    <tr><td><a href="{{ url_for('orders.detail', order_id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.restaurant_name }}</td>
+      <td>{{ badge(o.status) }}</td><td>{% if o.pay_status %}{{ badge(o.pay_status) }} <small class="text-secondary">{{ o.pay_method|label }}</small>{% else %}<span class="text-secondary">Not chosen</span>{% endif %}</td>
+      <td class="text-end price">{{ o.total|money }} {{ currency }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="panel panel-body">You have no orders yet. <a href="{{ url_for('discovery.restaurants') }}">Find a restaurant</a>.</div>{% endif %}
+{% endblock %}

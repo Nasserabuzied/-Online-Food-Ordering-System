@@ -1,0 +1,53 @@
+:root {
+  --ink: #17261f; --basil: #1f5c4a; --basil-dark: #164538; --saffron: #e8a33d; --paper: #f5f7f4; --line: #d9e0db;
+  --bs-primary: var(--basil); --bs-primary-rgb: 31, 92, 74; --bs-link-color: var(--basil); --bs-link-hover-color: var(--basil-dark);
+  --bs-body-color: var(--ink); --bs-body-bg: var(--paper);
+  --bs-body-font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+body { background: var(--paper); color: var(--ink); line-height: 1.55; }
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+.btn-primary { --bs-btn-bg: var(--basil); --bs-btn-border-color: var(--basil); --bs-btn-hover-bg: var(--basil-dark);
+  --bs-btn-hover-border-color: var(--basil-dark); --bs-btn-active-bg: var(--basil-dark); --bs-btn-active-border-color: var(--basil-dark); }
+.btn-outline-primary { --bs-btn-color: var(--basil); --bs-btn-border-color: var(--basil); --bs-btn-hover-bg: var(--basil); --bs-btn-hover-border-color: var(--basil); }
+.navbar-brand { font-weight: 700; letter-spacing: -0.02em; }
+.topbar { background: var(--basil-dark); }
+.topbar .nav-link, .topbar .navbar-brand { color: #f2f7f4; }
+.topbar .nav-link:hover, .topbar .nav-link.active { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.page-head { border-bottom: 2px solid var(--ink); padding-bottom: .6rem; margin-bottom: 1.5rem; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.panel-head { padding: .75rem 1rem; border-bottom: 1px solid var(--line); font-weight: 600; }
+.panel-body { padding: 1rem; }
+.rest-card { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--saffron); border-radius: 6px; padding: 1rem 1.1rem; height: 100%; }
+.rest-card h2 { font-size: 1.15rem; margin: 0 0 .2rem; }
+.item-row { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.item-row:last-child { border-bottom: 0; }
+.item-row.off { opacity: .6; }
+.price { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.progress-track { display: flex; gap: .25rem; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+.progress-track li { flex: 1 1 5.5rem; text-align: center; font-size: .8rem; padding: .35rem .2rem; border-bottom: 4px solid var(--line); color: #5d6b64; }
+.progress-track li.done { border-color: var(--basil); color: var(--ink); font-weight: 600; }
+.progress-track li.stop { border-color: #b02a37; color: #b02a37; font-weight: 600; }
+table.data { width: 100%; }
+.table-wrap { overflow-x: auto; }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+@media (max-width: 575.98px) { .item-row { flex-direction: column; align-items: stretch; } .item-row form { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The bundled Bootstrap build ships a blue theme; these rules apply the project palette and raise text contrast. */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { color: var(--ink); }
+a { color: var(--basil); }
+a:hover { color: var(--basil-dark); }
+.text-secondary, .form-text, small.text-secondary { color: #4a5a52 !important; }
+.btn-primary, .btn-primary:disabled { background-color: var(--basil); border-color: var(--basil); color: #fff; }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background-color: var(--basil-dark) !important; border-color: var(--basil-dark) !important; color: #fff; }
+.btn-outline-primary { color: var(--basil); border-color: var(--basil); background: transparent; }
+.btn-outline-primary:hover { background-color: var(--basil); border-color: var(--basil); color: #fff; }
+.btn-outline-secondary { color: #33423b; border-color: #8a978f; background: transparent; }
+.btn-outline-secondary:hover { background-color: #33423b; border-color: #33423b; color: #fff; }
+.btn-outline-danger { color: #a3222f; border-color: #a3222f; background: transparent; }
+.btn-outline-danger:hover { background-color: #a3222f; border-color: #a3222f; color: #fff; }
+.form-control, .form-select { background-color: #fff; border-color: #aab5ae; color: var(--ink); }
+.form-control:focus, .form-select:focus { border-color: var(--basil); box-shadow: 0 0 0 .2rem rgba(31, 92, 74, .25); }
+.table { --bs-table-bg: #fff; color: var(--ink); }
+.table > thead th { color: #33423b; border-bottom: 2px solid var(--ink); }
+.alert { border-left-width: 5px; }

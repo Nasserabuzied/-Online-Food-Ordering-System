@@ -1,0 +1,19 @@
+{% macro badge(value) %}<span class="badge text-bg-{{ value|badge }}">{{ value|label }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro button(url, text, style='primary', small=True) %}
+<form method="post" action="{{ url }}" class="d-inline">{{ csrf() }}
+  {% for k, v in kwargs.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button class="btn btn-{{ style }}{% if small %} btn-sm{% endif %}">{{ text }}</button>
+</form>
+{% endmacro %}
+{% macro track(order) %}
+{% set steps = [('placed','Placed'),('preparing','Preparing'),('ready','Ready'),('picked_up','Picked up'),('delivered','Delivered')] %}
+{% set order_index = steps|map(attribute=0)|list %}
+<ol class="progress-track" aria-label="Delivery progress">
+  {% if order.status in ('cancelled','rejected') %}
+    <li class="done">Placed</li><li class="stop">{{ order.status|label }}</li>
+  {% else %}
+    {% for key, text in steps %}<li class="{{ 'done' if order_index.index(order.status) >= loop.index0 else '' }}">{{ text }}</li>{% endfor %}
+  {% endif %}
+</ol>
+{% endmacro %}

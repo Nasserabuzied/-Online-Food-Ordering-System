@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Restaurants{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Find a restaurant</h1>
+<form method="get" class="row g-2 mb-4" role="search">
+  <div class="col-12 col-md"><label class="visually-hidden" for="q">Name, cuisine or area</label>
+    <input class="form-control" id="q" name="q" value="{{ term }}" placeholder="Search by name, cuisine or area"></div>
+  <div class="col-12 col-md-auto"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+{% if restaurants %}
+<div class="row g-3">
+  {% for r in restaurants %}
+  <div class="col-12 col-md-6 col-lg-4"><div class="rest-card">
+    <h2><a href="{{ url_for('menu_cart.menu', restaurant_id=r.id) }}">{{ r.name }}</a></h2>
+    <div class="text-secondary">{{ r.cuisine }} &middot; {{ r.address }}</div>
+    <div class="mt-2">{% if r.avg_rating %}Rated {{ r.avg_rating }} out of 5{% else %}No ratings yet{% endif %}</div>
+    <a class="btn btn-outline-primary btn-sm mt-3" href="{{ url_for('menu_cart.menu', restaurant_id=r.id) }}">View menu</a>
+  </div></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel panel-body">No restaurants match "{{ term }}". Try another name, cuisine or area.</div>
+{% endif %}
+{% endblock %}

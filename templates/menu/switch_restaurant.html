@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block title %}Start a new cart?{% endblock %}
+{% block content %}
+<div class="panel panel-body"><h1 class="h4">Start a new cart?</h1>
+<p>A cart holds items from one restaurant. Adding {{ item.name }} from {{ restaurant.name }} will remove the items already in your cart.</p>
+<form method="post" action="{{ url_for('menu_cart.add') }}" class="d-flex gap-2">{{ csrf() }}
+  <input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="quantity" value="{{ quantity }}"><input type="hidden" name="confirm_switch" value="yes">
+  <button class="btn btn-primary">Replace my cart</button><a class="btn btn-outline-secondary" href="{{ url_for('menu_cart.view_cart') }}">Keep my cart</a>
+</form></div>
+{% endblock %}

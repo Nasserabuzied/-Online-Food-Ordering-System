@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Online Food Ordering{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-md topbar">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('discovery.index') }}">Online Food Ordering</a>
+    <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon" style="filter: invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        {% if g.user %}
+          {% if g.user.role == 'customer' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('discovery.restaurants') }}">Restaurants</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('menu_cart.view_cart') }}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('orders.history') }}">My orders</a></li>
+          {% elif g.user.role == 'restaurant' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('restaurant_ops.orders') }}">Orders</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('restaurant_ops.menu') }}">Menu</a></li>
+          {% elif g.user.role == 'driver' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('delivery.deliveries') }}">Deliveries</a></li>
+          {% elif g.user.role == 'admin' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Overview</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}">Accounts</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.restaurants') }}">Restaurants</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.orders') }}">Orders</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-md-center">
+        {% if g.user %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">{{ g.user.name }}</a></li>
+          <li class="nav-item">
+            <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-light ms-md-2 mt-2 mt-md-0">Sign out</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Create account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, button with context %}
+{% block title %}Menu management{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Menu management</h1>
+{% for r in restaurants %}
+<div class="panel mb-4"><div class="panel-head">{{ r.name }} {{ badge(r.status) }}</div><div class="panel-body">
+  {% for item in menus[r.id] %}
+  <div class="item-row {{ '' if item.available else 'off' }}">
+    <div><strong>{{ item.name }}</strong>{% if not item.available %} <span class="badge text-bg-secondary">Unavailable</span>{% endif %}<div class="text-secondary">{{ item.description }}</div></div>
+    <div class="d-flex gap-2 align-items-center flex-wrap"><span class="price">{{ item.price|money }} {{ currency }}</span>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('restaurant_ops.edit_item', item_id=item.id) }}">Edit</a>
+      {{ button(url_for('restaurant_ops.availability', item_id=item.id), 'Mark available' if not item.available else 'Mark unavailable', 'outline-secondary') }}
+      {{ button(url_for('restaurant_ops.delete_item', item_id=item.id), 'Delete', 'outline-danger') }}</div>
+  </div>{% else %}<p>No menu items yet.</p>{% endfor %}
+  <hr><h2 class="h6">Add an item</h2>
+  <form method="post" action="{{ url_for('restaurant_ops.add_item') }}" class="row g-2">{{ csrf() }}
+    <input type="hidden" name="restaurant_id" value="{{ r.id }}">
+    <div class="col-md-3"><label class="form-label" for="n{{ r.id }}">Name</label><input class="form-control" id="n{{ r.id }}" name="name" required maxlength="120"></div>
+    <div class="col-md-5"><label class="form-label" for="d{{ r.id }}">Description</label><input class="form-control" id="d{{ r.id }}" name="description"></div>
+    <div class="col-md-2"><label class="form-label" for="p{{ r.id }}">Price</label><input class="form-control" id="p{{ r.id }}" name="price" inputmode="decimal" required></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Add item</button></div>
+  </form>
+</div></div>
+{% else %}<div class="panel panel-body">No restaurant is linked to your account yet. Ask an administrator to add one.</div>{% endfor %}
+{% endblock %}

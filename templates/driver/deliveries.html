@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, button with context %}
+{% block title %}Deliveries{% endblock %}
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="h3 mb-0">Your deliveries</h1>
+  <form method="post" action="{{ url_for('delivery.availability') }}" class="d-flex gap-2 align-items-center">{{ csrf() }}
+    <span>You are {{ 'available' if g.user.driver_available else 'not available' }}</span>
+    <input type="hidden" name="available" value="{{ 'no' if g.user.driver_available else 'yes' }}">
+    <button class="btn btn-sm btn-{{ 'outline-secondary' if g.user.driver_available else 'primary' }}">{{ 'Go offline' if g.user.driver_available else 'Go available' }}</button></form></div>
+{% if orders %}<div class="d-grid gap-3">{% for o in orders %}
+  <div class="panel"><div class="panel-head d-flex justify-content-between"><span>Order #{{ o.id }} &middot; {{ o.restaurant_name }}</span>{{ badge(o.status) }}</div>
+    <div class="panel-body"><p class="mb-2">Deliver to {{ o.address }} &middot; {{ o.pay_method|label if o.pay_method else 'No payment method' }}{% if o.pay_method == 'cash' %}: collect {{ o.total|money }} {{ currency }}{% endif %}</p>
+      {% if o.status == 'ready' and not o.driver_accepted_at %}{{ button(url_for('delivery.order_action', order_id=o.id, action='accept'), 'Accept delivery') }}
+      {% elif o.status == 'ready' %}{{ button(url_for('delivery.order_action', order_id=o.id, action='pickup'), 'Report pickup') }}
+      {% elif o.status == 'picked_up' %}
+        <form method="post" action="{{ url_for('delivery.order_action', order_id=o.id, action='deliver') }}" class="d-flex flex-wrap gap-3 align-items-center">{{ csrf() }}
+          {% if o.pay_method == 'cash' %}<div class="form-check"><input class="form-check-input" type="checkbox" name="cash_collected" value="yes" id="cash{{ o.id }}"><label class="form-check-label" for="cash{{ o.id }}">I collected the cash</label></div>{% endif %}
+          <button class="btn btn-primary btn-sm">Confirm delivery</button></form>{% endif %}
+    </div></div>{% endfor %}</div>
+{% else %}<div class="panel panel-body">No deliveries yet. Go available and orders that are Ready are assigned to you.</div>{% endif %}
+{% endblock %}

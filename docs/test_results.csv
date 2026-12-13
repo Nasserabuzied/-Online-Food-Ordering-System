@@ -1,0 +1,67 @@
+﻿id,req,steps,input,expected,actual,verdict
+TC-M1-01,"FR-01, BR-07","Open Create account, fill the form, submit","Valid name, new email, phone, 8+ character password","Customer account is created, password is stored only as a hash, user is sent to sign in",HTTP 302 to /login; user saved with role 'customer'; stored hash starts with 'scrypt:3',Pass
+TC-M1-02,FR-01,Register twice with the same email,Existing email cust@t.com,Second registration is rejected and no extra account exists,HTTP 400; accounts with that email: 1,Pass
+TC-M1-03,FR-01,Submit the form with a bad email and a short password,"email 'nope', password '123'",Registration is rejected with validation messages and nothing is saved,HTTP 400; account count unchanged at 7,Pass
+TC-M1-04,FR-02,"Sign in, then open the restaurants page",cust@t.com with the correct password,Customer is signed in and can open the restaurants page,Login HTTP 302; /restaurants HTTP 200,Pass
+TC-M1-05,FR-02,Sign in with a wrong password,cust@t.com with a wrong password,Sign-in is refused with a generic message and no session is created,Login HTTP 401; protected page redirects (HTTP 302),Pass
+TC-M1-06,"FR-02, BR-04","Admin blocks an account, then that user signs in",Blocked customer,Sign-in is refused for a blocked account,"HTTP 403, blocked message shown",Pass
+TC-M1-07,"FR-02, NFR-05",Open My orders without signing in,Anonymous visitor,Visitor is sent to the sign-in page,HTTP 302 to /login?next=/orders,Pass
+TC-M1-08,"BR-07, NFR-05",A signed-in customer opens the admin overview,"Customer session, URL /admin/",Access is refused (HTTP 403),HTTP 403,Pass
+TC-M1-09,FR-03,Change name and phone in Profile; then try another user's email,New name and phone; email of cust2@t.com,Details are saved; a taken email is rejected,Save HTTP 302 (name 'Sara New'); duplicate email HTTP 400,Pass
+TC-M1-10,"FR-03, NFR-03",Change password with a wrong and then the right current password,Current and new passwords,Wrong current password is refused; the right one changes the password and the new one signs in,Wrong current password changed nothing; after the right one only the new password signs in,Pass
+TC-M1-11,FR-02,"Sign out, then open a protected page",Signed-in customer,Session ends and protected pages ask for sign-in again,"After sign out, /orders returns HTTP 302 (redirect to sign in)",Pass
+TC-M1-12,"NFR-05, NFR-06",Send a form without the security token,POST /profile with no csrf_token,Request is rejected (HTTP 400),HTTP 400,Pass
+TC-M2-01,"FR-04, BR-04",Open Restaurants after one restaurant is blocked,Customer session,Active restaurants are listed and blocked ones are hidden,Nile Grill shown; blocked Pasta Corner not shown,Pass
+TC-M2-02,FR-04,"Search by name, cuisine and area","'nile', 'Italian', 'Maadi'",Each search returns the matching restaurant only,"Name, cuisine and area searches each returned only the matching restaurant",Pass
+TC-M2-03,FR-04,Search for something that does not exist,'zzz',A clear no-match message is shown,"Page shows 'No restaurants match ""zzz""'",Pass
+TC-M2-04,"FR-04, NFR-06",Search with SQL characters,' OR '1'='1,The text is treated as plain text: no error and no extra results,HTTP 200; no restaurants returned for the injection text,Pass
+TC-M3-01,FR-05,Open a restaurant menu,Restaurant 'Nile Grill',Items show name and price; unavailable items are marked and cannot be added,Menu lists Koshary bowl at 45.00; Sold out dish is marked Unavailable,Pass
+TC-M3-02,FR-06,Add an item with quantity 2 and open the cart,Koshary bowl x 2,Cart shows quantity 2 and total 90.00,Cart holds Koshary bowl x 2; page total 90.00,Pass
+TC-M3-03,"FR-05, FR-06",Add an unavailable item,Sold out dish,The item is refused and the cart stays empty,Cart is still empty after adding the unavailable item,Pass
+TC-M3-04,FR-06,Add quantity 0 and quantity 21 (limit is 20),0 and 21,Both are refused and the cart is unchanged,Cart is empty after both invalid quantities,Pass
+TC-M3-05,FR-06,"Change a quantity, then remove the item","Koshary x 2 changed to 3, then removed","Total recalculates to 135.00, then the cart is empty",After update the page total was 135.00; after remove the cart is empty,Pass
+TC-M3-06,"FR-06, BR-08","Add an item from a second restaurant, first without then with confirmation",Penne after Koshary,System asks before clearing; after confirming the cart holds only the new restaurant's item,Confirmation page shown first; after confirming only Penne arrabbiata is in the cart,Pass
+TC-M3-07,"FR-06, BR-04",Add an item from a blocked restaurant,Penne from blocked Pasta Corner,The item is refused,Cart is empty; restaurant is not taking orders,Pass
+TC-M4-01,FR-07,"Add items, open checkout, enter an address, place the order","Koshary x 2, address '12 Test Street, Cairo'",A Placed order is created with total 90.00 and the cart is emptied,"Order #1 status 'placed', total 90, 1 order line, cart empty",Pass
+TC-M4-02,FR-07,Place an order with a missing address,Empty address,Order is refused and no order is created,No order created; cart kept so the customer can fix the address,Pass
+TC-M4-03,"FR-07, NFR-07",Submit the same checkout twice,Same checkout token sent two times,Only one order exists,Orders in database after two submissions: 1,Pass
+TC-M4-04,"FR-07, BR-08",An item becomes unavailable before checkout is submitted,Koshary set unavailable after adding,Order is refused with a clear message,No order created; page says the item is unavailable,Pass
+TC-M4-05,FR-14,Customer 2 opens customer 1's order,Order id of another customer,Order is not shown (HTTP 404) and each customer sees only their own history,Owner sees #1; other customer gets HTTP 404 and an empty list,Pass
+TC-M4-06,"FR-15, BR-02",Cancel an order that is still Placed,Placed order,Order becomes Cancelled,Order status is 'cancelled',Pass
+TC-M4-07,"FR-15, BR-02",Cancel an order after the restaurant accepted it,Preparing order,Cancellation is refused and the order stays Preparing,Status remains 'preparing',Pass
+TC-M4-08,FR-07,Change a menu price after an order is placed,Koshary price changed from 45.00 to 60.00,The existing order keeps its confirmed price and total,Order total is still 90 after the menu price change,Pass
+TC-M5-01,"FR-08, FR-09",Choose online payment with the approved test card,"Method online, token tok_approved","Payment is Paid, order stays Placed and the restaurant can now see it",Payment 'paid' with provider reference pay_3be6197ac00e40c6; order visible to restaurant,Pass
+TC-M5-02,"FR-09, BR-06",Place an order and do not pay; the restaurant opens its orders,Unpaid order,The restaurant does not see the order yet,Order is not listed for the restaurant,Pass
+TC-M5-03,"FR-08, FR-09",Choose cash on delivery,Method cash,Cash payment is recorded as pending and the restaurant is notified,Payment recorded as cash / pending; order visible to restaurant,Pass
+TC-M5-04,"FR-08, BR-05","Pay with the declined card, then retry with the approved card",tok_declined then tok_approved,First attempt fails and the restaurant is not notified; the retry succeeds,"Declined attempt: status 'failed', restaurant did not see the order; retry: status 'paid'",Pass
+TC-M5-05,"FR-08, NFR-07","Pay with the pending card, retry at once, settle the payment, retry again",tok_pending,"New attempt is blocked while pending; after the provider confirms, the earlier payment is accepted",Second attempt blocked with 'still pending'; after settlement the original payment became paid (no second charge),Pass
+TC-M5-06,"FR-09, BR-09, NFR-07","Provider confirms a pending payment, then sends the same notification again",Two identical notifications,Payment becomes Paid once; the repeat is reported as duplicate,First notification: 'released'; repeat: 'duplicate'; payment status 'paid',Pass
+TC-M5-07,"NFR-04, NFR-06",Send provider notifications with a wrong secret and with a wrong amount,Bad secret; amount 1.00,Both are rejected (HTTP 400) and the payment is unchanged,Wrong secret HTTP 400; wrong amount HTTP 400; payment still 'pending',Pass
+TC-M5-08,"FR-16, BR-05",Cancel an order that was paid online,Paid online order,Order is Cancelled and the payment shows Refunded with a refund reference,Order 'cancelled'; payment 'refunded' (reference ref_d74fb4db2c584909),Pass
+TC-M5-09,FR-16,"Cancel when the provider cannot refund, then the admin retries after the provider recovers",Refund failure then retry,Payment shows Refund failed; the admin retry moves it to Refunded,Status 'refund_failed' first; after the admin retry 'refunded',Pass
+TC-M5-10,"FR-16, BR-09",Provider captures money after the order was cancelled,Late notification,The closed order is not reopened and the money is refunded,Notification result 'refunded_late_capture'; order stays 'cancelled'; payment 'refunded',Pass
+TC-M5-11,FR-08,Customer 2 tries to pay customer 1's order,Another customer's order id,Access is refused (HTTP 404),HTTP 404,Pass
+TC-M5-12,"FR-16, BR-05",Restaurant rejects an order that was paid online,Reject action,Order is Rejected and the payment is refunded,Order 'rejected'; payment 'refunded',Pass
+TC-M6-01,FR-10,"Restaurant accepts a released order, then marks it Ready",Paid order,Status moves Placed to Preparing to Ready,Status went 'placed' -> 'preparing' -> 'ready',Pass
+TC-M6-02,FR-10,Restaurant rejects a released order,Reject action,Order becomes Rejected,Status 'rejected',Pass
+TC-M6-03,"FR-10, BR-06",A different restaurant tries to accept the order,Kitchen 2 on a Nile Grill order,Action is refused and the status is unchanged,Status stays 'placed',Pass
+TC-M6-04,FR-11,"Add, edit, hide and delete a menu item",New item 'Falafel' at 30.00,Each change is saved; an item used in past orders cannot be deleted,"Item added, renamed, priced 32.50, hidden; unused item deleted; item in an order kept",Pass
+TC-M6-05,FR-11,Add an item with a negative price,Price -5,Item is refused,Menu item count unchanged,Pass
+TC-M6-06,"FR-11, NFR-05",Restaurant 2 edits a Nile Grill item,Item id of another restaurant,Access is refused (HTTP 403),HTTP 403,Pass
+TC-M7-01,FR-12,"A driver is available, then an order becomes Ready",Available driver,The order is assigned to that driver automatically,Order #1 assigned to driver id 6,Pass
+TC-M7-02,"FR-12, BR-03",Order is Ready with no driver; a driver then goes available,"No driver, then driver goes online",The order waits unassigned and is assigned once a driver is available,Driver empty while no driver is available; assigned after the driver went available,Pass
+TC-M7-03,"FR-12, FR-13","Driver accepts, reports pickup, then delivery",Online-paid order,Status moves Ready to Picked up to Delivered,Status went 'ready' -> 'picked_up' -> 'delivered',Pass
+TC-M7-04,FR-13,Driver reports pickup before accepting,Pickup without accept,Action is refused and the status is unchanged,Status stays 'ready',Pass
+TC-M7-05,"FR-08, FR-13","Complete a cash order without, then with, the cash confirmation",Cash on delivery order,Delivery needs the cash confirmation; afterwards the payment is Paid,"Without confirmation status stayed 'picked_up'; with it: order 'delivered', payment 'paid'",Pass
+TC-M7-06,"FR-12, NFR-05",Driver 2 tries to accept driver 1's delivery,Another driver's order,Action is refused and nothing changes,Delivery not accepted by driver 2,Pass
+TC-M7-07,BR-03,Two orders become Ready while one driver is available,"One driver, two Ready orders",Only one order is assigned; the second waits,"Assigned drivers: [6, None]",Pass
+TC-M8-01,FR-17,Rate a delivered order,Score 5 and a comment,Rating is saved and the restaurant average appears on its menu page,One rating saved; menu page shows 'Rated 5.0 out of 5',Pass
+TC-M8-02,FR-17,Rate an order that is not delivered yet,Placed order,Rating is refused,No rating saved,Pass
+TC-M8-03,"FR-17, BR-01","Rate twice, and with score 6",Second rating; score 6,Only the first rating exists; score 6 is refused,Score 6 refused; first rating (4) kept; the second attempt was refused,Pass
+TC-M9-01,"FR-18, BR-07","Admin creates a driver account, repeats the email, and tries an admin role",New driver; duplicate email; role admin,Driver is created; duplicate and admin role are refused,Driver created once; duplicate refused; no admin created,Pass
+TC-M9-02,"FR-18, BR-04",Admin blocks a signed-in customer,Block cust@t.com,The customer's open session ends and sign-in is refused,Open session redirected (HTTP 302); new sign-in HTTP 403,Pass
+TC-M9-03,"FR-18, BR-04",Admin blocks a restaurant,Block Nile Grill,It disappears from customer search,Nile Grill is not listed for customers,Pass
+TC-M9-04,"FR-18, BR-10","Admin deletes an account with orders, then an account without",Customer with an order; driver 2 with none,The account with history is kept; the clean account is deleted,Customer with history kept; driver without history deleted,Pass
+TC-M9-05,"FR-18, BR-10",Admin deletes a restaurant that has orders,Nile Grill with an order,Deletion is refused,Restaurant still exists,Pass
+TC-M9-06,FR-19,Admin opens the overview after one order,One order placed,"Order count, restaurant count and role totals are shown",Overview lists 1 Placed order and the account totals,Pass
+TC-M9-07,"FR-18, NFR-05",Restaurant staff opens the admin pages,Restaurant session,Access is refused (HTTP 403),HTTP 403,Pass

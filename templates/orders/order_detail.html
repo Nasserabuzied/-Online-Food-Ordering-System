@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf, button, track with context %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <h1 class="h3 mb-0">Order #{{ order.id }} from {{ order.restaurant_name }}</h1>{{ badge(order.status) }}</div>
+<div class="panel panel-body mb-3">{{ track(order) }}
+  <p class="mt-3 mb-0">
+    {% if order.driver_name %}Driver: {{ order.driver_name }}{% if order.driver_accepted_at %} (accepted){% else %} (waiting to accept){% endif %}
+    {% elif order.status == 'ready' %}Ready for pickup. We are looking for a driver.{% else %}No driver assigned yet.{% endif %}</p>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel panel-body">
+    <h2 class="h5">Items</h2>
+    {% for i in items %}<div class="d-flex justify-content-between"><span>{{ i.quantity }} &times; {{ i.item_name }}</span><span class="price">{{ (i.unit_price * i.quantity)|money }}</span></div>{% endfor %}
+    <hr><div class="d-flex justify-content-between"><strong>Total</strong><span class="price">{{ order.total|money }} {{ currency }}</span></div>
+    <p class="mb-0 mt-3 text-secondary">Deliver to: {{ order.address }}</p>
+  </div></div>
+  <div class="col-lg-5"><div class="panel panel-body">
+    <h2 class="h5">Payment</h2>
+    {% if payment %}<p class="mb-1">{{ payment.method|label }} payment: {{ badge(payment.status) }}</p>
+      {% if payment.status in ('refund_pending','refunded','refund_failed') %}<p class="mb-1">Refund status: {{ badge(payment.status) }}</p>{% endif %}
+    {% else %}<p class="mb-1">You have not chosen a payment method.</p>{% endif %}
+    {% if order.status == 'placed' and (not payment or payment.status in ('pending','failed')) and not (payment and payment.method == 'cash') %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('payment.pay_page', order_id=order.id) }}">{{ 'Choose payment' if not payment else 'Check or retry payment' }}</a>{% endif %}
+    {% if order.status == 'placed' %}<div class="mt-3">{{ button(url_for('orders.cancel', order_id=order.id), 'Cancel order', 'outline-danger') }}</div>{% endif %}
+    <button class="btn btn-outline-secondary btn-sm mt-3" onclick="location.reload()">Refresh status</button>
+  </div>
+  {% if order.status == 'delivered' %}<div class="panel panel-body mt-3"><h2 class="h5">Your rating</h2>
+    {% if rating %}<p class="mb-0">You rated this order {{ rating.score }} out of 5.{% if rating.comment %} "{{ rating.comment }}"{% endif %}</p>
+    {% else %}<form method="post" action="{{ url_for('ratings.rate', order_id=order.id) }}">{{ csrf() }}
+      <div class="mb-2"><label class="form-label" for="score">Score</label><select class="form-select" id="score" name="score"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+      <div class="mb-2"><label class="form-label" for="comment">Comment (optional)</label><textarea class="form-control" id="comment" name="comment" maxlength="500" rows="2"></textarea></div>
+      <button class="btn btn-primary btn-sm">Submit rating</button></form>{% endif %}
+  </div>{% endif %}</div>
+</div>
+{% endblock %}

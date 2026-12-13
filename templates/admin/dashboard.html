@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="h3 page-head">Overview</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="panel panel-body"><div class="text-secondary">Orders</div><div class="fs-3 fw-semibold">{{ stats.orders_total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="panel panel-body"><div class="text-secondary">Restaurants</div><div class="fs-3 fw-semibold">{{ stats.restaurants }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="panel panel-body"><div class="text-secondary">Delivered sales</div><div class="fs-3 fw-semibold">{{ stats.delivered_revenue|money }}</div><small>{{ currency }}</small></div></div>
+  <div class="col-6 col-md-3"><div class="panel panel-body"><div class="text-secondary">Average rating</div><div class="fs-3 fw-semibold">{{ '%.1f'|format(stats.average_rating) if stats.average_rating else 'None yet' }}</div></div></div>
+</div>
+<div class="row g-3"><div class="col-md-6"><div class="panel"><div class="panel-head">Orders by status</div><div class="panel-body">
+  {% for status, n in stats.orders_by_status.items() %}<div class="d-flex justify-content-between"><span>{{ status|label }}</span><strong>{{ n }}</strong></div>{% else %}No orders yet.{% endfor %}</div></div></div>
+  <div class="col-md-6"><div class="panel"><div class="panel-head">Accounts by role</div><div class="panel-body">
+  {% for role, n in stats.users_by_role.items() %}<div class="d-flex justify-content-between"><span>{{ role|label }}</span><strong>{{ n }}</strong></div>{% endfor %}</div></div></div></div>
+{% endblock %}

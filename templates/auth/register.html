@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+<h1 class="h3 page-head">Create your account</h1>
+<form method="post" class="panel panel-body" novalidate>{{ csrf() }}
+  <div class="mb-3"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" value="{{ form.get('name','') }}" required maxlength="100"></div>
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="{{ form.get('email','') }}" required></div>
+  <div class="mb-3"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" type="tel" value="{{ form.get('phone','') }}" required></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" minlength="8" required><div class="form-text">At least 8 characters.</div></div>
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+<p class="mt-3">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div></div>
+{% endblock %}
