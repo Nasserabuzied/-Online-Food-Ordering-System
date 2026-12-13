@@ -59,7 +59,7 @@ python docs/e2e_demo.py       # drives the real pages in a browser, writes the v
 |---|---|
 | Hanin Hany | Phase 2 lead: design, implementation and testing |
 | Jana Ahmed | SRS update, system architecture |
-| Nasser Abozied | Class diagram (MVC), repository |
+| Nasser Amin | Class diagram (MVC), repository |
 | Kenzy Ibrahim | Front end (HTML, Bootstrap), module implementation |
 | Youssef Amr | Test cases table |
 | Omar Hany | Test execution video |
