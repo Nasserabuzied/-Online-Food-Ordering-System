@@ -44,8 +44,25 @@ python tests/run_tests.py     # runs all cases and writes docs/test_results.csv
 python docs/e2e_demo.py       # drives the real pages in a browser, writes the video and screenshots (needs playwright)
 ```
 
+
+
 ## Assumptions to confirm (SRS open items)
 
 * TBD-01 payment provider: a simulated provider is used (`services/payment_provider.py`). Card data never reaches the app.
 * TBD-02 maximum quantity: 20 per item (`config.py`).
 * Currency label: `EGP` (`config.py`).
+
+
+## Team
+
+| Member | Role / Responsibility |
+|---|---|
+| Hanin Hany | Phase 2 lead: design, implementation and testing |
+| Jana Ahmed | SRS update, system architecture |
+| Nasser Abozied | Class diagram (MVC), repository |
+| Kenzy Ibrahim | Front end (HTML, Bootstrap), module implementation |
+| Youssef Amr | Test cases table |
+| Omar Hany | Test execution video |
+| Nour Haitham | Communication diagrams, discussion |
+| Obay Ehab | Design patterns, module testing |
+| Mariam Essam | Module implementation |
