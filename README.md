@@ -66,3 +66,4 @@ python docs/e2e_demo.py       # drives the real pages in a browser, writes the v
 | Nour Haitham | Communication diagrams, discussion |
 | Obay Ehab | Design patterns, module testing |
 | Mariam Essam | Module implementation |
+| Mohamed Metwaly | Professional Project Poster|
